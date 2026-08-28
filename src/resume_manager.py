@@ -1,5 +1,5 @@
 """
-📄 RESUME MANAGER
+ RESUME MANAGER
 Handles all resume-related operations:
 - Discovers PDFs in data/resumes/
 - Extracts clean text from PDFs
@@ -46,13 +46,13 @@ class ResumeManager:
                 # Verify cache is still valid (files haven't changed)
                 if self._is_cache_valid(cached_data):
                     self.resumes = cached_data
-                    print(f"✅ Loaded {len(self.resumes)} resumes from cache")
+                    print(f" Loaded {len(self.resumes)} resumes from cache")
                     return
             except Exception as e:
-                print(f"⚠️ Cache corrupted, rebuilding: {e}")
+                print(f" Cache corrupted, rebuilding: {e}")
         
         # Cache miss or invalid - scan and parse all PDFs
-        print("🔍 Scanning for resume PDFs...")
+        print(" Scanning for resume PDFs...")
         self._scan_and_parse_pdfs()
         self._save_cache()
     
@@ -75,13 +75,13 @@ class ResumeManager:
         pdf_files = list(self.resumes_dir.glob("*.pdf"))
         
         if not pdf_files:
-            print(f"❌ No PDFs found in {self.resumes_dir}")
+            print(f" No PDFs found in {self.resumes_dir}")
             print(f"   Please add resume PDFs like: frontend.pdf, backend.pdf, fullstack.pdf")
             return
         
         for pdf_path in pdf_files:
             try:
-                print(f"📄 Parsing {pdf_path.name}...")
+                print(f" Parsing {pdf_path.name}...")
                 text = self._extract_text_from_pdf(pdf_path)
                 
                 # Store resume data
@@ -96,9 +96,9 @@ class ResumeManager:
                 print(f"   ✓ Extracted {len(text.split())} words")
                 
             except Exception as e:
-                print(f"   ❌ Failed to parse {pdf_path.name}: {e}")
+                print(f"    Failed to parse {pdf_path.name}: {e}")
         
-        print(f"\n✅ Successfully loaded {len(self.resumes)} resumes")
+        print(f"\n Successfully loaded {len(self.resumes)} resumes")
     
     
     def _extract_text_from_pdf(self, pdf_path: Path) -> str:
@@ -122,7 +122,7 @@ class ResumeManager:
                     if page_text:
                         text_content.append(page_text)
                 except Exception as e:
-                    print(f"      ⚠️ Warning: Failed to read page {page_num + 1}: {e}")
+                    print(f"       Warning: Failed to read page {page_num + 1}: {e}")
         
         # Join all pages and clean up
         full_text = "\n\n".join(text_content)
@@ -159,9 +159,9 @@ class ResumeManager:
         try:
             with open(self.cache_file, 'w', encoding='utf-8') as f:
                 json.dump(self.resumes, f, indent=2, ensure_ascii=False)
-            print(f"💾 Cache saved to {self.cache_file}")
+            print(f" Cache saved to {self.cache_file}")
         except Exception as e:
-            print(f"⚠️ Could not save cache: {e}")
+            print(f" Could not save cache: {e}")
     
     
     def get_resume_text(self, filename: str) -> Optional[str]:
@@ -245,19 +245,19 @@ class ResumeManager:
 
 
 # ============================================================
-# 🧪 TESTING / STANDALONE USAGE
+#  TESTING / STANDALONE USAGE
 # ============================================================
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("🧪 TESTING RESUME MANAGER")
+    print(" TESTING RESUME MANAGER")
     print("=" * 60 + "\n")
     
     # Initialize manager
     manager = ResumeManager()
     
     # List all resumes
-    print("\n📋 Available Resumes:")
+    print("\n Available Resumes:")
     print("-" * 60)
     for filename in manager.list_available_resumes():
         summary = manager.get_resume_summary(filename)
@@ -267,13 +267,13 @@ if __name__ == "__main__":
     # Show sample text from first resume
     if manager.list_available_resumes():
         first_resume = manager.list_available_resumes()[0]
-        print(f"\n📄 Sample text from {first_resume}:")
+        print(f"\n Sample text from {first_resume}:")
         print("-" * 60)
         text = manager.get_resume_text(first_resume)
         print(text[:500] + "..." if len(text) > 500 else text)
     else:
-        print("\n⚠️ No resumes found! Add PDFs to data/resumes/")
+        print("\n No resumes found! Add PDFs to data/resumes/")
     
     print("\n" + "=" * 60)
-    print("✅ Testing complete!")
+    print(" Testing complete!")
     print("=" * 60)

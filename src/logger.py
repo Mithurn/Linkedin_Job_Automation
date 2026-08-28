@@ -1,5 +1,5 @@
 """
-📝 JOB APPLICATION LOGGER
+ JOB APPLICATION LOGGER
 Tracks all applications in an Excel file with statistics and analytics.
 This is the bot's "memory" - helps you track what worked and what didn't.
 """
@@ -27,11 +27,11 @@ class JobLogger:
         # Load or create workbook
         if self.excel_path.exists():
             self.workbook = openpyxl.load_workbook(self.excel_path)
-            print(f"📊 Loaded existing tracker: {self.excel_path}")
+            print(f" Loaded existing tracker: {self.excel_path}")
         else:
             self.workbook = Workbook()
             self._initialize_sheets()
-            print(f"📊 Created new tracker: {self.excel_path}")
+            print(f" Created new tracker: {self.excel_path}")
     
     
     def _initialize_sheets(self):
@@ -104,14 +104,14 @@ class JobLogger:
         Set up the Statistics sheet with summary metrics.
         """
         # Title
-        sheet['A1'] = "📊 JOB APPLICATION SUMMARY"
+        sheet['A1'] = " JOB APPLICATION SUMMARY"
         sheet['A1'].font = Font(bold=True, size=16, color="4472C4")
         sheet.merge_cells('A1:B1')
         
         # Metrics structure
         metrics = [
             ("", ""),
-            ("📝 OVERALL STATS", ""),
+            (" OVERALL STATS", ""),
             ("Total Applications", "=COUNTA(Applications!A:A)-1"),
             ("Successful Submissions", "=COUNTIF(Applications!F:F,\"Success\")"),
             ("Failed Applications", "=COUNTIFS(Applications!F:F,\"*Failed*\")"),
@@ -237,7 +237,7 @@ class JobLogger:
         # Save workbook
         self.workbook.save(self.excel_path)
         
-        print(f"✅ Logged: {job_title} at {company} ({status})")
+        print(f" Logged: {job_title} at {company} ({status})")
     
     
     def update_daily_summary(self):
@@ -416,23 +416,23 @@ class JobLogger:
         """
         self.workbook.save(self.excel_path)
         self.workbook.close()
-        print("💾 Logger saved and closed")
+        print(" Logger saved and closed")
 
 
 # ============================================================
-# 🧪 TESTING / STANDALONE USAGE
+#  TESTING / STANDALONE USAGE
 # ============================================================
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("🧪 TESTING JOB LOGGER")
+    print(" TESTING JOB LOGGER")
     print("=" * 60 + "\n")
     
     # Initialize logger
     logger = JobLogger("data/test_tracker.xlsx")
     
     # Log some test applications
-    print("\n📝 Logging test applications...")
+    print("\n Logging test applications...")
     print("-" * 60)
     
     test_applications = [
@@ -473,7 +473,7 @@ if __name__ == "__main__":
         logger.log_application(**app)
     
     # Update daily summary
-    print("\n📊 Updating daily summary...")
+    print("\n Updating daily summary...")
     print("-" * 60)
     logger.update_daily_summary()
     
@@ -511,6 +511,6 @@ if __name__ == "__main__":
     logger.close()
     
     print("\n" + "=" * 60)
-    print("✅ Testing complete!")
-    print(f"📊 Check the Excel file: data/test_tracker.xlsx")
+    print(" Testing complete!")
+    print(f" Check the Excel file: data/test_tracker.xlsx")
     print("=" * 60)

@@ -2,22 +2,12 @@ import time
 import random
 import math
 
-# ============================================================
-#  HUMANIZATION LAYER - AVOID DETECTION
-# ============================================================
+
 
 def human_sleep(min_seconds=2, max_seconds=5, variance=0.3):
-    """
-    Advanced sleep with occasional 'distraction' pauses.
     
-    Args:
-        min_seconds: Minimum sleep time
-        max_seconds: Maximum sleep time
-        variance: Probability (0-1) of adding extra distraction delay
-    """
     base_sleep = random.uniform(min_seconds, max_seconds)
     
-    # 30% chance of "getting distracted" (extra 2-8 sec pause)
     if random.random() < variance:
         distraction = random.uniform(2, 8)
         base_sleep += distraction
@@ -27,16 +17,7 @@ def human_sleep(min_seconds=2, max_seconds=5, variance=0.3):
 
 def human_type(page, selector, text, delay_min=50, delay_max=150, 
                mistake_probability=0.05, pause_probability=0.15):
-    """
-    Types with realistic human behavior:
-    - Random typing speed variations
-    - Occasional typos + backspace corrections
-    - Random pauses (like thinking)
     
-    Args:
-        mistake_probability: Chance to make a typo per character (5% default)
-        pause_probability: Chance to pause mid-typing (15% default)
-    """
     try:
         element = page.locator(selector)
         element.click()  # Focus the field first
@@ -54,7 +35,7 @@ def human_type(page, selector, text, delay_min=50, delay_max=150,
             # Type the correct character
             element.press(char)
             
-            # Variable typing speed (humans slow down on complex chars)
+            # Variable typing speed 
             if char in '!@#$%^&*()_+-={}[]|\\:";\'<>?,./':
                 delay = random.uniform(delay_max, delay_max * 1.5)
             else:
@@ -67,16 +48,11 @@ def human_type(page, selector, text, delay_min=50, delay_max=150,
                 time.sleep(random.uniform(0.3, 1.2))
         
     except Exception as e:
-        print(f"⚠️ Could not type in {selector}: {e}")
+        print(f" Could not type in {selector}: {e}")
 
 
 def human_scroll(page, read_time=True):
-    """
-    Scrolls like a human reading content:
-    - Variable scroll speeds
-    - Occasional scroll-ups (re-reading)
-    - Pauses to "read" sections
-    """
+    
     try:
         # Get page height
         page_height = page.evaluate("document.body.scrollHeight")
@@ -84,12 +60,12 @@ def human_scroll(page, read_time=True):
         
         current_position = 0
         
-        # Scroll in chunks (like reading sections)
+        # Scroll in chunks 
         while current_position < page_height - viewport_height:
             # Random scroll distance (200-800px)
             scroll_distance = random.randint(200, 800)
             
-            # Smooth scroll with easing (not instant)
+            # Smooth scroll with easing 
             steps = random.randint(10, 20)
             for step in range(steps):
                 micro_scroll = scroll_distance / steps
@@ -111,14 +87,11 @@ def human_scroll(page, read_time=True):
         human_sleep(1, 2)
         
     except Exception as e:
-        print(f"⚠️ Scrolling failed: {e}")
+        print(f" Scrolling failed: {e}")
 
 
 def human_mouse_move(page, x, y, duration=0.5):
-    """
-    Moves mouse in a curved path (Bezier-like) instead of straight line.
-    Mimics natural hand movement.
-    """
+   
     try:
         # Get current mouse position
         current_x = page.evaluate("window.mouseX || window.innerWidth / 2")
@@ -147,16 +120,11 @@ def human_mouse_move(page, x, y, duration=0.5):
         page.evaluate(f"window.mouseX = {x}; window.mouseY = {y}")
         
     except Exception as e:
-        print(f"⚠️ Mouse move failed: {e}")
+        print(f" Mouse move failed: {e}")
 
 
 def human_click(page, selector, move_mouse=True):
-    """
-    Clicks with human-like behavior:
-    - Moves mouse to element first
-    - Slight position randomness (doesn't click center pixel)
-    - Brief hover before click
-    """
+   
     try:
         element = page.locator(selector)
         box = element.bounding_box()
@@ -173,7 +141,7 @@ def human_click(page, selector, move_mouse=True):
         human_sleep(0.5, 1.5)
         
     except Exception as e:
-        print(f"⚠️ Could not click {selector}: {e}")
+        print(f" Could not click {selector}: {e}")
 
 
 def random_micro_movements(page, duration=10):
@@ -194,10 +162,7 @@ def random_micro_movements(page, duration=10):
 
 
 def simulate_reading_pattern(page, selector):
-    """
-    Simulates reading text by moving mouse over it.
-    Use this for job descriptions before clicking "Apply".
-    """
+    
     try:
         element = page.locator(selector)
         box = element.bounding_box()

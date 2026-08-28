@@ -1,15 +1,8 @@
-"""
-🕹️ BOT CONTROLLER
-Handles all browser automation using Playwright.
-Combines High-Stealth settings with Smart Form Filling logic.
-"""
-
 from playwright.sync_api import sync_playwright, BrowserContext, Page
 from pathlib import Path
 from typing import Optional, Dict
 import time
 
-# Import your configuration and utils
 from src.config import CHROME_USER_DATA, DRY_RUN
 from src.user_config import PROFILE, ANSWERS
 from src.utils import (
@@ -23,33 +16,26 @@ from src.utils import (
 
 class JobBot:
     def __init__(self, headless: bool = False):
-        """
-        Initialize the bot with browser settings.
-        """
         self.headless = headless
         self.profile_dir = Path(CHROME_USER_DATA)
         self.playwright = None
         self.browser: Optional[BrowserContext] = None
         self.page: Optional[Page] = None
-        # Create profile dir if missing
         self.profile_dir.mkdir(parents=True, exist_ok=True)
-        print(f"🤖 Bot initialized (Headless: {headless})")
+        print(f"Bot initialized (headless={headless})")
 
     def start_browser(self):
-        """
-        Launch the browser with MAXIMUM anti-detection settings.
-        """
-        print("🚀 Launching Stealth Browser...")
+        """Launch browser with anti-detection settings."""
+        print("Launching browser...")
         self.playwright = sync_playwright().start()
         
-        # 1. Launch with specific arguments to hide automation
         self.browser = self.playwright.chromium.launch_persistent_context(
             user_data_dir=str(self.profile_dir),
-            channel="chrome",       # Uses your real Chrome
+            channel="chrome",
             headless=self.headless,
             viewport={'width': 1920, 'height': 1080},
             args=[
-                '--disable-blink-features=AutomationControlled', # CRITICAL: Hides "controlled by automated software"
+                '--disable-blink-features=AutomationControlled',
                 '--start-maximized',
                 '--disable-infobars',
                 '--no-sandbox',
@@ -60,10 +46,9 @@ class JobBot:
             ]
         )
         
-        # 2. Get the page
         self.page = self.browser.pages[0] if self.browser.pages else self.browser.new_page()
 
-        # 3. Inject JavaScript to fake "navigator" properties (The Cloak)
+        # Hide automation flags
         self.page.add_init_script("""
             Object.defineProperty(navigator, 'webdriver', { get: () => false });
             window.chrome = { runtime: {} };
@@ -71,7 +56,7 @@ class JobBot:
             Object.defineProperty(navigator, 'plugins', { get: () => [1, 2, 3, 4, 5] });
         """)
         
-        print("✅ Stealth Browser Ready")
+        print("Browser ready")
 
     def apply_to_job(self, job_url, resume_path):
         """
@@ -80,7 +65,7 @@ class JobBot:
         if not self.page:
             self.start_browser()
 
-        print(f"\n🔗 Navigating to: {job_url}")
+        print(f"\n Navigating to: {job_url}")
         try:
             self.page.goto(job_url, timeout=60000)
             human_sleep(1, 2) # Let page load
@@ -110,7 +95,7 @@ class JobBot:
                         for i in range(count):
                             elem = loc.nth(i)
                             if elem.is_visible():
-                                print(f"👇 Clicking Easy Apply... (found at index {i})")
+                                print(f" Clicking Easy Apply... (found at index {i})")
                                 elem.click()
                                 clicked = True
                                 break
@@ -120,11 +105,11 @@ class JobBot:
                     continue
 
             if not clicked:
-                print("⚠️ No 'Easy Apply' button found (Might be external or already applied). Skipping.")
+                print(" No 'Easy Apply' button found (Might be external or already applied). Skipping.")
                 return "Skipped"
 
             # Wait for the Easy Apply modal to appear
-            print("⏳ Waiting for Easy Apply modal...")
+            print(" Waiting for Easy Apply modal...")
             try:
                 # Wait for modal container to be visible
                 modal_selectors = [
@@ -136,26 +121,26 @@ class JobBot:
                 for selector in modal_selectors:
                     try:
                         self.page.wait_for_selector(selector, state="visible", timeout=5000)
-                        print(f"✅ Modal loaded: {selector}")
+                        print(f" Modal loaded: {selector}")
                         modal_found = True
                         break
                     except:
                         continue
                 
                 if not modal_found:
-                    print("⚠️ Easy Apply modal didn't load. Job might require external application.")
+                    print(" Easy Apply modal didn't load. Job might require external application.")
                     return "Skipped (No modal)"
                 
                 human_sleep(0.5, 1)
             except Exception as e:
-                print(f"⚠️ Modal wait failed: {e}")
+                print(f" Modal wait failed: {e}")
                 return "Skipped (Modal error)"
 
             # 3. The Form Loop (Handle Popups)
             # We loop up to 10 times to handle multi-page forms (Contact -> Resume -> Review -> Submit)
             max_steps = 10
             for step in range(max_steps):
-                print(f"   ➡️ Form Step {step + 1}")
+                print(f"    Form Step {step + 1}")
                 
                 # Scroll within the modal to load all fields
                 try:
@@ -173,20 +158,21 @@ class JobBot:
                 self._fill_dropdowns()
 
                 # B. Upload Resume if asked
+                print(f"       Checking for file upload...")
                 self._handle_upload(resume_path)
 
                 # C. Check for SUBMIT (look within modal first)
                 modal = self.page.locator(".jobs-easy-apply-content")
                 submit_btn = modal.locator("button[aria-label='Submit application']") if modal.count() > 0 else self.page.locator("button[aria-label='Submit application']")
                 if submit_btn.count() > 0 and submit_btn.is_visible():
-                    print("✅ Found Submit button!")
+                    print(" Found Submit button!")
                     if not DRY_RUN:
                         try:
                             human_click(self.page, "button[aria-label='Submit application']")
                             human_sleep(1, 2) # Wait for submission
-                            print("   ✅ Submit clicked")
+                            print("    Submit clicked")
                         except Exception as e:
-                            print("   ❌ Submit click failed:", e)
+                            print("    Submit click failed:", e)
                             return f"Failed (Submit error: {e})"
                     else:
                         print("   (DRY RUN: Submit skipped)")
@@ -221,7 +207,7 @@ class JobBot:
                                 loc.first.scroll_into_view_if_needed()
                                 human_sleep(0.2, 0.4)
                                 loc.first.click(timeout=5000)
-                                print("➡️ Clicked Next")
+                                print(" Clicked Next")
                                 next_clicked = True
                                 # Wait for page transition
                                 human_sleep(0.8, 1.5)
@@ -246,7 +232,7 @@ class JobBot:
                                     loc.first.scroll_into_view_if_needed()
                                     human_sleep(0.2, 0.4)
                                     loc.first.click(timeout=5000)
-                                    print("👀 Clicked Review")
+                                    print(" Clicked Review")
                                     review_clicked = True
                                     # Wait for page transition
                                     human_sleep(0.8, 1.5)
@@ -259,12 +245,12 @@ class JobBot:
                     if not review_clicked:
                         # Check for errors
                         if self.page.locator(".artdeco-inline-feedback__message").count() > 0:
-                            print("❌ Form Error: Missing required field.")
+                            print(" Form Error: Missing required field.")
                             return "Failed (Form Error)"
                         
                         # Debug: show what buttons are visible IN THE MODAL
-                        print("⚠️ Stuck: No Next/Submit/Review button found.")
-                        print("   🔍 Debugging - checking buttons in modal:")
+                        print(" Stuck: No Next/Submit/Review button found.")
+                        print("    Debugging - checking buttons in modal:")
                         try:
                             modal_buttons = search_context.locator("button").all()
                             for i, btn in enumerate(modal_buttons[:10]):
@@ -282,7 +268,7 @@ class JobBot:
 
             return "Failed (Too many steps)"
         except Exception as e:
-            print(f"❌ Error applying: {e}")
+            print(f" Error applying: {e}")
             return f"Failed: {str(e)}"
 
     def _fill_smart_fields(self):
@@ -308,7 +294,7 @@ class JobBot:
                         # Check if key is in label OR label contains key words
                         key_lower = key.lower().replace("_", " ")
                         if key_lower in label or any(word in label for word in key_lower.split()):
-                            print(f"      ✍️ Filling {key}...")
+                            print(f"       Filling {key}...")
                             field.fill(str(value))
                             human_sleep(0.2, 0.4)
                             matched = True
@@ -316,7 +302,7 @@ class JobBot:
                     
                     if not matched and label:
                         unfilled_fields.append(label)
-                        print(f"      ⚠️ Skipped unfilled field: {label}")
+                        print(f"       Skipped unfilled field: {label}")
 
             # 2. Radio Buttons (Yes/No)
             fieldsets = self.page.locator("fieldset")
@@ -337,10 +323,10 @@ class JobBot:
                 
                 if not matched and text.strip():
                     unfilled_fields.append(f"Radio: {text[:100]}")
-                    print(f"      ⚠️ Skipped unfilled radio: {text[:100]}")
+                    print(f"       Skipped unfilled radio: {text[:100]}")
         
         except Exception as e:
-            print(f"⚠️ Fill fields error: {e}")
+            print(f" Fill fields error: {e}")
         
         # Log unfilled fields
         if unfilled_fields:
@@ -383,7 +369,7 @@ class JobBot:
                         if keyword in label_text:
                             try:
                                 select.select_option(label=value)
-                                print(f"      📋 Selected dropdown: {value} for {label_text[:40]}")
+                                print(f"       Selected dropdown: {value} for {label_text[:40]}")
                                 human_sleep(0.2, 0.4)
                                 break
                             except:
@@ -393,12 +379,12 @@ class JobBot:
                                     for opt in options:
                                         if value.lower() in opt.inner_text().lower():
                                             opt.click()
-                                            print(f"      📋 Selected dropdown: {opt.inner_text()}")
+                                            print(f"       Selected dropdown: {opt.inner_text()}")
                                             break
                                 except:
                                     pass
         except Exception as e:
-            print(f"⚠️ Dropdown fill error: {e}")
+            print(f" Dropdown fill error: {e}")
     
     def _log_unfilled_fields(self, fields: list):
         """Log unfilled fields to a clean, actionable Excel tracker."""
@@ -473,9 +459,9 @@ class JobBot:
             ws.freeze_panes = 'A2'
             
             wb.save(error_file)
-            print(f"      📊 Logged {len(cleaned_fields)} unfilled fields to {error_file}")
+            print(f"       Logged {len(cleaned_fields)} unfilled fields to {error_file}")
         except Exception as e:
-            print(f"      ⚠️ Could not log unfilled fields: {e}")
+            print(f"       Could not log unfilled fields: {e}")
     
     def _suggest_answer(self, field: str) -> str:
         """Suggest what to add to user_config based on field name."""
@@ -552,17 +538,49 @@ class JobBot:
         return ""
 
     def _handle_upload(self, resume_path):
-        """Finds file inputs and uploads resume - ALWAYS replaces LinkedIn's stored resume."""
+        """Finds file inputs and uploads resume."""
         try:
-            file_input = self.page.locator("input[type='file']")
-            if file_input.count() > 0:
-                # ALWAYS upload our resume, even if LinkedIn has one pre-filled
-                print(f"      📎 Uploading resume: {resume_path}")
-                file_input.first.set_input_files(resume_path)
-                human_sleep(0.5, 1)
-                print(f"      ✅ Resume uploaded successfully")
+            # Try multiple selectors for file input (LinkedIn changes these frequently)
+            file_selectors = [
+                "input[type='file']",
+                "input[name='file']",
+                "input[id*='jobs-document-upload']",
+                "input[id*='document-upload']",
+            ]
+            
+            uploaded = False
+            for selector in file_selectors:
+                try:
+                    file_input = self.page.locator(selector)
+                    if file_input.count() > 0:
+                        print(f"       Uploading resume: {resume_path}")
+                        file_input.first.set_input_files(resume_path)
+                        
+                        # Wait for LinkedIn to process the upload
+                        print(f"       Waiting for upload to complete...")
+                        human_sleep(2, 3)
+                        
+                        # Check if upload succeeded by looking for error messages
+                        error = self.page.locator("text=/something went wrong|error|failed/i")
+                        if error.count() > 0:
+                            print(f"       Upload error detected, retrying...")
+                            human_sleep(1, 2)
+                            file_input.first.set_input_files(resume_path)
+                            human_sleep(2, 3)
+                        
+                        print(f"       Resume uploaded")
+                        uploaded = True
+                        break
+                except Exception:
+                    continue
+            
+            if not uploaded:
+                # Check if there's already a resume (LinkedIn stores previous uploads)
+                existing = self.page.locator("text=/resume|cv|document/i").count()
+                if existing > 0:
+                    print(f"       Resume may already be uploaded")
         except Exception as e:
-            print(f"      ⚠️ Resume upload skipped: {e}")
+            print(f"       Upload error: {e}")
 
     def close(self):
         try:

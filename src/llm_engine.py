@@ -1,5 +1,5 @@
 """
-🧠 LLM ENGINE
+ LLM ENGINE
 Uses Google Gemini to intelligently match job descriptions to resumes.
 This is the "brain" of the bot that decides which resume to use.
 """
@@ -26,7 +26,7 @@ class LLMEngine:
         
         if not self.api_key:
             raise ValueError(
-                "❌ GEMINI_API_KEY not found!\n"
+                " GEMINI_API_KEY not found!\n"
                 "   1. Get your free API key: from google ai studio"
                 "   2. Add to .env file: GEMINI_API_KEY=your_key_here"
             )
@@ -63,7 +63,7 @@ class LLMEngine:
             }
         """
         if not resumes:
-            raise ValueError("❌ No resumes available for matching!")
+            raise ValueError(" No resumes available for matching!")
         
         # Build the prompt
         prompt = self._build_matching_prompt(job_description, resumes, job_title)
@@ -84,7 +84,7 @@ class LLMEngine:
             return result
             
         except Exception as e:
-            print(f"⚠️ LLM error: {e}")
+            print(f" LLM error: {e}")
             # Fallback: return first resume
             return self._fallback_selection(resumes)
     
@@ -192,11 +192,11 @@ Rules:
             return result
             
         except json.JSONDecodeError as e:
-            print(f"⚠️ Failed to parse LLM JSON response: {e}")
+            print(f" Failed to parse LLM JSON response: {e}")
             print(f"   Raw response: {response_text[:200]}...")
             return self._fallback_selection(resumes)
         except Exception as e:
-            print(f"⚠️ Error validating LLM response: {e}")
+            print(f" Error validating LLM response: {e}")
             return self._fallback_selection(resumes)
     
     
@@ -205,7 +205,7 @@ Rules:
         Fallback: return first resume if LLM fails.
         """
         first_resume = list(resumes.keys())[0]
-        print(f"⚠️ Using fallback: {first_resume}")
+        print(f" Using fallback: {first_resume}")
         
         return {
             'selected_resume': first_resume,
@@ -256,7 +256,7 @@ Rules:
                 print(f"🚩 Red flag detected: '{flag}' - Skipping")
                 return False
         
-        print(f"✅ Good match! Proceeding with application")
+        print(f" Good match! Proceeding with application")
         return True
     
     
@@ -296,7 +296,7 @@ Respond ONLY with JSON (no markdown):
             return json.loads(result_text.strip())
             
         except Exception as e:
-            print(f"⚠️ Could not extract job info: {e}")
+            print(f" Could not extract job info: {e}")
             return {
                 'company': 'Unknown',
                 'location': 'Not specified',
@@ -306,18 +306,18 @@ Respond ONLY with JSON (no markdown):
 
 
 # ============================================================
-# 🧪 TESTING / STANDALONE USAGE
+#  TESTING / STANDALONE USAGE
 # ============================================================
 
 if __name__ == "__main__":
     print("=" * 60)
-    print("🧪 TESTING LLM ENGINE")
+    print(" TESTING LLM ENGINE")
     print("=" * 60 + "\n")
     
     # Check for API key
     if not os.getenv("GEMINI_API_KEY"):
-        print("❌ Error: GEMINI_API_KEY not found in .env file")
-        print("\n📝 Create a .env file with:")
+        print(" Error: GEMINI_API_KEY not found in .env file")
+        print("\n Create a .env file with:")
         print("   GEMINI_API_KEY=your_api_key_here")
         print("\n🔑 Get your key at: https://makersuite.google.com/app/apikey")
         exit(1)
@@ -355,11 +355,11 @@ if __name__ == "__main__":
     """
     
     # Test resume matching
-    print("\n🎯 Testing resume selection:")
+    print("\n Testing resume selection:")
     print("-" * 60)
     result = engine.select_best_resume(mock_job, mock_resumes, "Senior Frontend Engineer")
     
-    print(f"\n📊 Result:")
+    print(f"\n Result:")
     print(f"   Selected: {result['selected_resume']}")
     print(f"   Confidence: {result['confidence']:.0%}")
     print(f"   Match Score: {result['match_score']}/100")
@@ -369,8 +369,8 @@ if __name__ == "__main__":
     print("\n🤔 Should we apply?")
     print("-" * 60)
     should_apply = engine.should_apply(mock_job, result, min_confidence=0.7, min_match_score=70)
-    print(f"   Decision: {'✅ YES' if should_apply else '❌ NO'}")
+    print(f"   Decision: {' YES' if should_apply else ' NO'}")
     
     print("\n" + "=" * 60)
-    print("✅ Testing complete!")
+    print(" Testing complete!")
     print("=" * 60)
